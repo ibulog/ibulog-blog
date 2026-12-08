@@ -87,6 +87,30 @@ const ogImageUrl = ogImage ? new URL(ogImage.src, Astro.site).toString() : null;
 			gtag("config", "G-X5X35DYWPP");
 		</script>
 
+		<script>
+			let hasBrowserTransition = false;
+			const browserTransitions = new WeakSet<AbortSignal>();
+
+			// ClientRouterより先に履歴イベントを受け取り、ブラウザーのアニメーションの有無を取得する。
+			window.addEventListener('popstate', (event) => {
+				hasBrowserTransition = event.hasUAVisualTransition === true;
+			}, { capture: true });
+
+			document.addEventListener('astro:before-preparation', ({ navigationType, signal }) => {
+				if (navigationType !== 'traverse' || !hasBrowserTransition) return;
+
+				browserTransitions.add(signal);
+				hasBrowserTransition = false;
+			});
+
+			document.addEventListener('astro:before-swap', ({ signal, viewTransition }) => {
+				if (!browserTransitions.has(signal)) return;
+
+				// DOMの差し替えとスクロール位置の復元はAstroに任せる。
+				void viewTransition.ready.catch(() => {});
+				viewTransition.skipTransition();
+			});
+		</script>
 		<ClientRouter />
 	</head>
 	<body class="min-h-screen flex flex-col w-full max-w-4xl mx-auto px-4 md:px-6 py-4 md:py-6">
