@@ -48,6 +48,7 @@ const heroImage = entry.data.heroImage as ImageMetadata | undefined;
 							src={heroImage}
 							alt={title}
 							class="w-full h-full object-cover"
+							data-article-thumbnail={id}
 						/>
 					</div>
 				) : (
@@ -77,6 +78,7 @@ const heroImage = entry.data.heroImage as ImageMetadata | undefined;
 							src={heroImage}
 							alt={title}
 							class="w-full h-full object-cover"
+							data-article-thumbnail={id}
 						/>
 					</div>
 				)}
@@ -84,4 +86,21 @@ const heroImage = entry.data.heroImage as ImageMetadata | undefined;
 		</div>
 	)}
 </article>
+
+<script>
+	document.addEventListener('astro:before-swap', ({ newDocument }) => {
+		const hero = newDocument.querySelector<HTMLImageElement>('img[data-article-hero]');
+		const id = hero?.dataset.articleHero;
+		if (!hero || !id || (hero.complete && hero.naturalWidth)) return;
+
+		const thumbnail = document.querySelector<HTMLImageElement>(`img[data-article-thumbnail="${CSS.escape(id)}"]`);
+		if (!thumbnail?.naturalWidth || !thumbnail.currentSrc) return;
+
+		// 詳細画像が読み込まれるまで、表示済みのサムネイルを下に敷く。
+		hero.style.backgroundImage = `url(${JSON.stringify(thumbnail.currentSrc)})`;
+		hero.addEventListener('load', () => {
+			hero.style.removeProperty('background-image');
+		}, { once: true });
+	});
+</script>
 

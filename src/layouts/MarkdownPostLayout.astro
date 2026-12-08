@@ -69,7 +69,15 @@ const hasHeadings = filteredHeadings.length > 0;
 			x-intersect:enter="setTransitionName()"
 			x-intersect:leave="removeTransitionName()"
 		>
-      <Image width={1080} height={540} src={heroImage} alt={title} class="w-full h-auto" />
+      <Image
+        width={1080}
+        height={540}
+        src={heroImage}
+        alt={title}
+        class="w-full h-auto bg-cover bg-center"
+        data-article-hero={id}
+        priority
+      />
     </div>
   )}
 	{hasHeadings && (
